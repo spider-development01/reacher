@@ -381,7 +381,12 @@
 
     function openAndCopy(encodedName, url) {
       const name = decodeURIComponent(encodedName);
-      const pitch = `Hi ${name}! 👋 Saw your work on Instagram. I built a 10-second AI smile makeover preview tool that lets patients see their transformed smile live during consultations—closing aligner & veneer cases significantly faster. Would love to show you a quick live demo for your clinic!`;
+      const pitch = `Hi ${name}! 👋
+We built a simple tool that shows patients an instant AI preview of their new smile right while they’re in the chair. Helps a lot when walking patients through aligner, veneer, or implant consultations
+
+I can send over a free test link if you want to try it out on a patient, or show you a quick 5-min demo online (or in-person if you're near Ludhiana).
+
+Let me know if you'd like to check it out!`;
 
       navigator.clipboard.writeText(pitch).then(() => {
         showToast("Personalized Message Copied! Opening IG...");
