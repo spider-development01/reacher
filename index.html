@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outreach Engine — High-Ticket Dental Leads</title>
+  
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-javascript@2"></script>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* =========================================================
+       60-30-10 COLOR PALETTE
+       60% Dark Matte Black (#09090b)
+       30% Crisp White & Slate (#ffffff / #18181b / #a1a1aa)
+       10% Electric Lime Accent (#a3e635)
+       ========================================================= */
+    :root {
+      --bg-main: #09090b;          /* 60% Dominant Background */
+      --card-bg: #121215;          /* Card Container Surface */
+      --card-border: #27272a;      /* Structural Borders */
+      
+      --text-main: #ffffff;        /* 30% Secondary Text */
+      --text-muted: #a1a1aa;       /* Muted Text */
+      
+      --accent: #a3e635;            /* 10% Electric Lime Accent */
+      --accent-hover: #84cc16;      /* Accent Hover State */
+      --accent-glow: rgba(163, 230, 53, 0.15);
+      
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      padding: 32px 16px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 900px; margin: 0 auto; }
+
+    /* Header */
+    header { text-align: center; margin-bottom: 32px; }
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+    header h1 span { color: var(--accent); }
+    header p { color: var(--text-muted); font-size: 0.95rem; font-weight: 500; }
+
+    /* Tab Navigation */
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      background: #18181b;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .tab-btn.active {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .tab-btn.active i { color: var(--accent); }
+    
+    .badge {
+      background: #27272a;
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .tab-btn.active .badge {
+      background: var(--accent);
+      color: #000;
+    }
+
+    /* Lead Cards */
+    .lead-list { display: flex; flex-direction: column; gap: 14px; }
+    
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      transition: all 0.25s ease;
+      animation: fadeInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card:hover {
+      border-color: #3f3f46;
+      box-shadow: 0 8px 24px -8px rgba(0,0,0,0.8);
+      transform: translateY(-2px);
+    }
+    
+    .info { flex: 1; }
+    .info h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+    .info p { color: var(--text-muted); font-size: 0.875rem; font-weight: 500; }
+
+    .actions { display: flex; align-items: center; gap: 12px; }
+    
+    /* 10% Accent CTAs */
+    .btn {
+      background: var(--accent);
+      color: #000000;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 0 20px var(--accent-glow);
+      transform: scale(1.02);
+    }
+    .btn:active { transform: scale(0.98); }
+    
+    .btn-done {
+      background: #27272a;
+      color: var(--text-main);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+    }
+    .btn-done:hover {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+    
+    .btn-undo {
+      background: #18181b;
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+    }
+    .btn-undo:hover {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    /* Skeleton Loading State */
+    .skeleton-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .skeleton-info { flex: 1; }
+    .skeleton-line {
+      height: 18px;
+      background: #27272a;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+    .skeleton-line.short { width: 35%; height: 14px; margin-bottom: 0; }
+    .skeleton-line.title { width: 60%; }
+    .skeleton-btn {
+      width: 130px;
+      height: 44px;
+      background: #27272a;
+      border-radius: 10px;
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+
+    @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.8; } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent);
+      color: #000000;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(163, 230, 53, 0.25);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 640px) {
+      .card { flex-direction: column; align-items: flex-start; }
+      .actions { width: 100%; justify-content: space-between; margin-top: 8px; }
+      .btn { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Outreach <span>Engine</span></h1>
+      <p>High-Ticket Cosmetic Dental Leads & Automation Control</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-pending" onclick="switchTab('pending')">
+        <i data-lucide="clock"></i> Pending Leads <span class="badge" id="pending-count">0</span>
+      </button>
+      <button class="tab-btn" id="tab-completed" onclick="switchTab('completed')">
+        <i data-lucide="check-circle-2"></i> Outreach Done <span class="badge" id="completed-count">0</span>
+      </button>
+    </div>
+
+    <!-- Lead List Surface -->
+    <div id="lead-container" class="lead-list">
+      <!-- Skeletons render dynamically -->
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="toast">
+    <i data-lucide="sparkles"></i> <span id="toast-message">Personalized Pitch Copied & Profile Opened!</span>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // 1. SUPABASE CREDENTIALS & INITIALIZATION
+    // -------------------------------------------------------------
+    const SUPABASE_URL = "https://qybwtoyjixmcboqevjyt.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF5Ynd0b3lqaXhtY2JvcWV2anl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwMDM4MTcsImV4cCI6MjEwMDU3OTgxN30.9Ij_ETHmeG7kdXRUJ4mvGz2tlDNj9-ZrCx8a3CuVMSM";
+    
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let allLeads = [];
+    let completedUsernames = new Set();
+    let currentTab = 'pending';
+
+    // -------------------------------------------------------------
+    // 2. LIFECYCLE & DATA FETCHING
+    // -------------------------------------------------------------
+    document.addEventListener("DOMContentLoaded", async () => {
+      lucide.createIcons();
+      renderSkeletons();
+      
+      // Fetch Supabase status & local data.json simultaneously
+      await Promise.all([fetchCompletedFromSupabase(), loadJsonLeads()]);
+      
+      renderList();
+    });
+
+    function renderSkeletons() {
+      const container = document.getElementById('lead-container');
+      container.innerHTML = Array(5).fill(0).map(() => `
+        <div class="skeleton-card">
+          <div class="skeleton-info">
+            <div class="skeleton-line title"></div>
+            <div class="skeleton-line short"></div>
+          </div>
+          <div class="skeleton-btn"></div>
+        </div>
+      `).join('');
+    }
+
+    async function loadJsonLeads() {
+      try {
+        const response = await fetch('data.json');
+        if (!response.ok) throw new Error("data.json not found");
+        allLeads = await response.json();
+      } catch (err) {
+        console.error("Error loading data.json:", err);
+        document.getElementById('lead-container').innerHTML = `
+          <div style="text-align: center; color: var(--danger); padding: 40px 0; font-weight: 600;">
+            Failed to load data.json. Make sure the file exists in the same directory and you are running a local HTTP server.
+          </div>`;
+      }
+    }
+
+    async function fetchCompletedFromSupabase() {
+      try {
+        const { data, error } = await db.from('outreach_completed').select('owner_username');
+        if (error) throw error;
+        if (data) {
+          completedUsernames = new Set(data.map(item => item.owner_username));
+        }
+      } catch (err) {
+        console.warn("Supabase table unreachable. Make sure 'outreach_completed' table is created.", err);
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 3. UI RENDERER
+    // -------------------------------------------------------------
+    function renderList() {
+      const container = document.getElementById('lead-container');
+      
+      const pendingLeads = allLeads.filter(item => !completedUsernames.has(item.ownerUsername));
+      const completedLeads = allLeads.filter(item => completedUsernames.has(item.ownerUsername));
+
+      document.getElementById('pending-count').innerText = pendingLeads.length;
+      document.getElementById('completed-count').innerText = completedLeads.length;
+
+      const displayList = currentTab === 'pending' ? pendingLeads : completedLeads;
+
+      if (displayList.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; color: var(--text-muted); padding: 60px 0; font-weight: 500;">
+            No records in ${currentTab === 'pending' ? 'Pending Leads' : 'Outreach Done'}.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = displayList.map(lead => {
+        const displayName = lead.ownerFullName && lead.ownerFullName.trim() !== "" ? lead.ownerFullName : lead.ownerUsername;
+        const profileUrl = lead.profileUrl || `https://www.instagram.com/${lead.ownerUsername}/`;
+
+        if (currentTab === 'pending') {
+          return `
+            <div class="card" id="card-${lead.ownerUsername}">
+              <div class="info">
+                <h3>${displayName}</h3>
+                <p>@${lead.ownerUsername}</p>
+              </div>
+              <div class="actions">
+                <button class="btn" onclick="openAndCopy('${encodeURIComponent(displayName)}', '${profileUrl}')">
+                  <i data-lucide="send"></i> Message
+                </button>
+                <button class="btn btn-done" title="Mark Outreach Done" onclick="markDone('${lead.ownerUsername}')">
+                  <i data-lucide="check"></i>
+                </button>
+              </div>
+            </div>`;
+        } else {
+          return `
+            <div class="card" id="card-${lead.ownerUsername}">
+              <div class="info">
+                <h3>${displayName}</h3>
+                <p>@${lead.ownerUsername}</p>
+              </div>
+              <div class="actions">
+                <button class="btn btn-undo" onclick="markPending('${lead.ownerUsername}')">
+                  <i data-lucide="rotate-ccw"></i> Move to Pending
+                </button>
+              </div>
+            </div>`;
+        }
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------
+    // 4. ACTION HANDLERS
+    // -------------------------------------------------------------
+    function openAndCopy(encodedName, url) {
+      const name = decodeURIComponent(encodedName);
+      
+      // Personal Pitch
+      const pitch = `Hi ${name}! 👋 Saw your work on Instagram. I built a 10-second AI smile makeover preview tool that lets patients see their transformed smile live during consultations—closing aligner & veneer cases significantly faster. Would love to show you a quick live demo for your clinic!`;
+
+      navigator.clipboard.writeText(pitch).then(() => {
+        showToast("Personalized Message Copied! Opening IG...");
+        window.open(url, '_blank');
+      });
+    }
+
+    async function markDone(username) {
+      completedUsernames.add(username);
+      renderList();
+      showToast("Marked as Outreach Done!");
+
+      try {
+        await db.from('outreach_completed').insert([{ owner_username: username }]);
+      } catch (err) {
+        console.error("Supabase insert error:", err);
+      }
+    }
+
+    async function markPending(username) {
+      completedUsernames.delete(username);
+      renderList();
+      showToast("Moved back to Pending!");
+
+      try {
+        await db.from('outreach_completed').delete().eq('owner_username', username);
+      } catch (err) {
+        console.error("Supabase delete error:", err);
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-pending').classList.toggle('active', tab === 'pending');
+      document.getElementById('tab-completed').classList.toggle('active', tab === 'completed');
+      renderList();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>
