@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Outreach Engine — High-Ticket Dental Leads</title>
   
-  <!-- Supabase JS Client -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-javascript@2"></script>
+  <!-- Correct Supabase JS CDN Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
   <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,24 +15,16 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    /* =========================================================
-       60-30-10 COLOR PALETTE
-       60% Dark Matte Black (#09090b)
-       30% Crisp White & Slate (#ffffff / #18181b / #a1a1aa)
-       10% Electric Lime Accent (#a3e635)
-       ========================================================= */
+    /* 60-30-10 PALETTE: 60% Black (#09090b), 30% White/Slate, 10% Lime (#a3e635) */
     :root {
-      --bg-main: #09090b;          /* 60% Dominant Background */
-      --card-bg: #121215;          /* Card Container Surface */
-      --card-border: #27272a;      /* Structural Borders */
-      
-      --text-main: #ffffff;        /* 30% Secondary Text */
-      --text-muted: #a1a1aa;       /* Muted Text */
-      
-      --accent: #a3e635;            /* 10% Electric Lime Accent */
-      --accent-hover: #84cc16;      /* Accent Hover State */
+      --bg-main: #09090b;
+      --card-bg: #121215;
+      --card-border: #27272a;
+      --text-main: #ffffff;
+      --text-muted: #a1a1aa;
+      --accent: #a3e635;
+      --accent-hover: #84cc16;
       --accent-glow: rgba(163, 230, 53, 0.15);
-      
       --danger: #ef4444;
     }
 
@@ -48,7 +40,6 @@
 
     .container { max-width: 900px; margin: 0 auto; }
 
-    /* Header */
     header { text-align: center; margin-bottom: 32px; }
     header h1 {
       font-size: 2.2rem;
@@ -59,7 +50,6 @@
     header h1 span { color: var(--accent); }
     header p { color: var(--text-muted); font-size: 0.95rem; font-weight: 500; }
 
-    /* Tab Navigation */
     .tabs {
       display: flex;
       gap: 12px;
@@ -79,7 +69,7 @@
       padding: 12px 16px;
       cursor: pointer;
       border-radius: 8px;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.25s ease;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -106,7 +96,6 @@
       color: #000;
     }
 
-    /* Lead Cards */
     .lead-list { display: flex; flex-direction: column; gap: 14px; }
     
     .card {
@@ -128,17 +117,11 @@
     }
     
     .info { flex: 1; }
-    .info h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-      letter-spacing: -0.01em;
-    }
+    .info h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
     .info p { color: var(--text-muted); font-size: 0.875rem; font-weight: 500; }
 
     .actions { display: flex; align-items: center; gap: 12px; }
     
-    /* 10% Accent CTAs */
     .btn {
       background: var(--accent);
       color: #000000;
@@ -152,7 +135,6 @@
       align-items: center;
       gap: 8px;
       transition: all 0.2s ease;
-      text-decoration: none;
     }
     .btn:hover {
       background: var(--accent-hover);
@@ -185,7 +167,7 @@
       border-color: var(--danger);
     }
 
-    /* Skeleton Loading State */
+    /* Skeleton Animation */
     .skeleton-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -216,7 +198,6 @@
     @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.8; } }
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Toast Notification */
     .toast {
       position: fixed;
       bottom: 24px;
@@ -238,7 +219,6 @@
     }
     .toast.show { transform: translateY(0); opacity: 1; }
 
-    /* Mobile Responsiveness */
     @media (max-width: 640px) {
       .card { flex-direction: column; align-items: flex-start; }
       .actions { width: 100%; justify-content: space-between; margin-top: 8px; }
@@ -254,7 +234,6 @@
       <p>High-Ticket Cosmetic Dental Leads & Automation Control</p>
     </header>
 
-    <!-- Navigation Tabs -->
     <div class="tabs">
       <button class="tab-btn active" id="tab-pending" onclick="switchTab('pending')">
         <i data-lucide="clock"></i> Pending Leads <span class="badge" id="pending-count">0</span>
@@ -264,39 +243,40 @@
       </button>
     </div>
 
-    <!-- Lead List Surface -->
     <div id="lead-container" class="lead-list">
-      <!-- Skeletons render dynamically -->
+      <!-- Skeletons render here dynamically -->
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div id="toast" class="toast">
     <i data-lucide="sparkles"></i> <span id="toast-message">Personalized Pitch Copied & Profile Opened!</span>
   </div>
 
   <script>
-    // -------------------------------------------------------------
-    // 1. SUPABASE CREDENTIALS & INITIALIZATION
-    // -------------------------------------------------------------
     const SUPABASE_URL = "https://qybwtoyjixmcboqevjyt.supabase.co";
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF5Ynd0b3lqaXhtY2JvcWV2anl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwMDM4MTcsImV4cCI6MjEwMDU3OTgxN30.9Ij_ETHmeG7kdXRUJ4mvGz2tlDNj9-ZrCx8a3CuVMSM";
-    
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Initialize Supabase safely
+    let db = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      console.warn("Supabase failed to initialize:", e);
+    }
 
     let allLeads = [];
     let completedUsernames = new Set();
     let currentTab = 'pending';
 
-    // -------------------------------------------------------------
-    // 2. LIFECYCLE & DATA FETCHING
-    // -------------------------------------------------------------
     document.addEventListener("DOMContentLoaded", async () => {
       lucide.createIcons();
       renderSkeletons();
       
-      // Fetch Supabase status & local data.json simultaneously
-      await Promise.all([fetchCompletedFromSupabase(), loadJsonLeads()]);
+      // Load both, proceed even if Supabase fails
+      await fetchCompletedFromSupabase();
+      await loadJsonLeads();
       
       renderList();
     });
@@ -323,12 +303,13 @@
         console.error("Error loading data.json:", err);
         document.getElementById('lead-container').innerHTML = `
           <div style="text-align: center; color: var(--danger); padding: 40px 0; font-weight: 600;">
-            Failed to load data.json. Make sure the file exists in the same directory and you are running a local HTTP server.
+            Could not load data.json. Verify that data.json is in your root repository.
           </div>`;
       }
     }
 
     async function fetchCompletedFromSupabase() {
+      if (!db) return;
       try {
         const { data, error } = await db.from('outreach_completed').select('owner_username');
         if (error) throw error;
@@ -336,13 +317,10 @@
           completedUsernames = new Set(data.map(item => item.owner_username));
         }
       } catch (err) {
-        console.warn("Supabase table unreachable. Make sure 'outreach_completed' table is created.", err);
+        console.warn("Could not sync with Supabase database:", err);
       }
     }
 
-    // -------------------------------------------------------------
-    // 3. UI RENDERER
-    // -------------------------------------------------------------
     function renderList() {
       const container = document.getElementById('lead-container');
       
@@ -357,7 +335,7 @@
       if (displayList.length === 0) {
         container.innerHTML = `
           <div style="text-align: center; color: var(--text-muted); padding: 60px 0; font-weight: 500;">
-            No records in ${currentTab === 'pending' ? 'Pending Leads' : 'Outreach Done'}.
+            No profiles found in ${currentTab === 'pending' ? 'Pending Leads' : 'Outreach Done'}.
           </div>`;
         return;
       }
@@ -401,13 +379,8 @@
       lucide.createIcons();
     }
 
-    // -------------------------------------------------------------
-    // 4. ACTION HANDLERS
-    // -------------------------------------------------------------
     function openAndCopy(encodedName, url) {
       const name = decodeURIComponent(encodedName);
-      
-      // Personal Pitch
       const pitch = `Hi ${name}! 👋 Saw your work on Instagram. I built a 10-second AI smile makeover preview tool that lets patients see their transformed smile live during consultations—closing aligner & veneer cases significantly faster. Would love to show you a quick live demo for your clinic!`;
 
       navigator.clipboard.writeText(pitch).then(() => {
@@ -421,10 +394,12 @@
       renderList();
       showToast("Marked as Outreach Done!");
 
-      try {
-        await db.from('outreach_completed').insert([{ owner_username: username }]);
-      } catch (err) {
-        console.error("Supabase insert error:", err);
+      if (db) {
+        try {
+          await db.from('outreach_completed').insert([{ owner_username: username }]);
+        } catch (err) {
+          console.error("Supabase insert error:", err);
+        }
       }
     }
 
@@ -433,10 +408,12 @@
       renderList();
       showToast("Moved back to Pending!");
 
-      try {
-        await db.from('outreach_completed').delete().eq('owner_username', username);
-      } catch (err) {
-        console.error("Supabase delete error:", err);
+      if (db) {
+        try {
+          await db.from('outreach_completed').delete().eq('owner_username', username);
+        } catch (err) {
+          console.error("Supabase delete error:", err);
+        }
       }
     }
 
